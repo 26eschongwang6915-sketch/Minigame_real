@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미니게임 천국</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: #0f172a; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  header { width: 100%; max-width: 900px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
+  header h1 { font-size: 1.4rem; color: #38bdf8; cursor: pointer; }
+  .btn-home { background: #334155; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; display: none; }
+  #lobby { width: 100%; max-width: 900px; padding: 30px 20px; }
+  .lobby-title { text-align: center; margin-bottom: 25px; }
+  .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .game-card { border-radius: 16px; padding: 24px 18px; text-align: center; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; min-height: 210px; border: 2px solid rgba(255,255,255,0.2); }
+  .game-card:hover { transform: translateY(-5px); border-color: #fff; }
+  .c1 { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+  .c2 { background: linear-gradient(135deg, #581c87, #a855f7); }
+  .c3 { background: linear-gradient(135deg, #831843, #ec4899); }
+  .c4 { background: linear-gradient(135deg, #9a3412, #f97316); }
+  .card-icon { font-size: 3rem; margin-bottom: 10px; }
+  .card-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+  .card-desc { font-size: 0.85rem; opacity: 0.9; margin-bottom: 14px; }
+  .card-play { background: rgba(0,0,0,0.35); padding: 7px 16px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; }
+  .game-screen { display: none; width: 100%; max-width: 550px; padding: 25px 15px; text-align: center; }
+  .panel { background: #1e293b; border-radius: 16px; padding: 24px; }
+  .btn { background: #3b82f6; color: #fff; border: none; padding: 11px 18px; border-radius: 10px; font-size: 0.95rem; font-weight: bold; cursor: pointer; margin: 4px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  input[type="number"] { padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; width: 90px; text-align: center; }
+  .box-visual { font-size: 4rem; margin: 16px 0; display: inline-block; }
+  .stat-big { font-size: 2.2rem; font-weight: 800; color: #38bdf8; margin: 8px 0; }
+  .card-box { width: 100px; height: 140px; background: #fff; color: #0f172a; border-radius: 12px; font-size: 3.2rem; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 16px auto; }
+  .stage { position: relative; width: 100%; height: 230px; background: #0f172a; border: 2px solid #ec4899; border-radius: 12px; margin: 14px 0; overflow: hidden; }
+  .claw { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 1.8rem; transition: left 0.1s; }
+  .rope { width: 4px; height: 20px; background: #94a3b8; margin: 0 auto; transition: height 0.4s; }
+  .dolls { position: absolute; bottom: 8px; width: 100%; display: flex; justify-content: space-around; font-size: 2rem; }
+  .food-btn { font-size: 4rem; margin: 14px 0; cursor: pointer; user-select: none; display: inline-block; }
+  .bar-bg { width: 100%; height: 14px; background: #0f172a; border-radius: 7px; overflow: hidden; margin: 10px 0; }
+  .bar-in { height: 100%; background: #f97316; width: 0%; transition: width 0.1s; }
+  .msg { min-height: 24px; color: #facc15; margin: 10px 0; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="goHome()">🎮 미니게임 천국</h1>
+  <button class="btn-home" id="homeBtn" onclick="goHome()">🏠 게임 목록으로</button>
+</header>
+<div id="lobby">
+  <div class="lobby-title"><h2>플레이할 게임을 선택하세요</h2></div>
+  <div class="game-grid">
+    <div class="game-card c1" onclick="openGame('g1')"><div><div class="card-icon">🎁</div><div class="card-title">배수 랜덤박스</div><div class="card-desc">상자를 열어 배수를 곱해 점수를 불려보세요!</div></div><div><span class="card-play">시작 ▶</span></div></div>
+    <div class="game-card c2" onclick="openGame('g2')"><div><div class="card-icon">🃏</div><div class="card-title">하이 & 로우 카드 게임</div><div class="card-desc">다음 카드의 높고 낮음을 맞춰보세요!</div></div><div><span class="card-play">시작 ▶</span></div></div>
+    <div class="game-card c3" onclick="openGame('g3')"><div><div class="card-icon">🕹️</div><div class="card-title">인형뽑기 게임</div><div class="card-desc">크레인을 움직여 인형을 뽑으세요!</div></div><div><span class="card-play">시작 ▶</span></div></div>
+    <div class="game-card c4" onclick="openGame('g4')"><div><div class="card-icon">🍔</div><div class="card-title">성준이의 푸드파이터 도전기</div><div class="card-desc">제한 시간 내 음식을 폭풍 흡입하세요!</div></div><div><span class="card-play">시작 ▶</span></div></div>
+  </div>
+</div>
+<div id="g1" class="game-screen"><div class="panel"><h2>🎁 배수 랜덤박스</h2><div id="g1-set" style="margin:20px 0;"><p>시작 숫자 (5~50)</p><input type="number" id="g1-in" value="10" min="5" max="50"><button class="btn" onclick="g1Start()">시작</button></div><div id="g1-run" style="display:none;"><div class="box-visual">🎁</div><div class="stat-big" id="g1-cur">10</div><div class="msg" id="g1-msg">상자를 열어보세요!</div><button class="btn" id="g1-b1" onclick="g1Open()">열기</button><button class="btn" style="background:#ef4444;" id="g1-b2" onclick="g1End()">끝내기</button></div></div></div>
+<div id="g2" class="game-screen"><div class="panel"><h2>🃏 하이 & 로우 카드 게임</h2><p>점수: <strong id="g2-sc">50</strong> | 연승: <strong id="g2-st">0</strong> (<span id="g2-mu">1.0</span>배)</p><div class="card-box" id="g2-cd">5</div><div class="msg" id="g2-msg">배팅 후 선택하세요</div><div style="margin-bottom:10px;">배팅(5~50): <input type="number" id="g2-bet" value="10" min="5" max="50"></div><button class="btn" style="background:#ef4444;" onclick="g2Play('H')">HIGH ▲</button><button class="btn" style="background:#3b82f6;" onclick="g2Play('L')">LOW ▼</button><button class="btn" style="background:#10b981;" onclick="g2Stop()">챙기기</button><button class="btn" style="background:#64748b;" onclick="g2Reset()">초기화</button></div></div>
+<div id="g3" class="game-screen"><div class="panel"><h2>🕹️ 인형뽑기 게임</h2><p>뽑은 인형: <span id="g3-bag">없음</span></p><div class="stage"><div class="claw" id="g3-claw"><div class="rope" id="g3-rope"></div><div>🪝</div></div><div class="dolls"><span>🧸</span><span>🐰</span><span>🐶</span><span>🐱</span><span>🐼</span></div></div><div class="msg" id="g3-msg">이동 후 집기 버튼을 누르세요!</div><button class="btn" onclick="g3Move(-10)">◀ 왼쪽</button><button class="btn" style="background:#ec4899;" id="g3-btn" onclick="g3Grab()">집기!</button><button class="btn" onclick="g3Move(10)">오른쪽 ▶</button></div></div>
+<div id="g4" class="game-screen"><div class="panel"><h2>🍔 성준이의 푸드파이터 도전기</h2><p>시간: <strong id="g4-tm">15.0</strong>초 | 점수: <strong id="g4-sc">0</strong> | 콤보: <strong id="g4-cb">0</strong></p><div class="bar-bg"><div class="bar-in" id="g4-bar"></div></div><div class="food-btn" id="g4-fd" onclick="g4Eat()">🍔</div><div class="msg" id="g4-msg">시작 후 음식을 클릭하세요!</div><button class="btn" style="background:#f97316;" id="g4-btn" onclick="g4Start()">도전 시작!</button></div></div>
+    <script>
+let g4Timer = null, g1Timer = null;
+function openGame(id) {
+  document.getElementById('lobby').style.display = 'none';
+  document.querySelectorAll('.game-screen').forEach(e => e.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  document.getElementById('homeBtn').style.display = 'inline-block';
+}
+function goHome() {
+  clearInterval(g4Timer); clearInterval(g1Timer);
+  document.querySelectorAll('.game-screen').forEach(e => e.style.display = 'none');
+  document.getElementById('lobby').style.display = 'block';
+  document.getElementById('homeBtn').style.display = 'none';
+}
+
+let v1 = 10;
+function g1Start() {
+  let n = parseFloat(document.getElementById('g1-in').value);
+  if (isNaN(n) || n < 5 || n > 50) return alert('5~50 사이 숫자 입력');
+  v1 = n;
+  document.getElementById('g1-cur').innerText = v1;
+  document.getElementById('g1-set').style.display = 'none';
+  document.getElementById('g1-run').style.display = 'block';
+  document.getElementById('g1-b1').disabled = false;
+  document.getElementById('g1-b2').disabled = false;
+}
+function g1Open() {
+  let r = Math.random() * 100;
+  if (r < 0.001) { document.getElementById('g1-msg').innerText = '🎉 0.001% 차곡장 쿠폰 당첨!'; return; }
+  if (r < 1.001) { v1 = 0; document.getElementById('g1-cur').innerText = '0'; document.getElementById('g1-msg').innerText = '💩 1% 똥 당첨! 0배'; return; }
+  let m = Math.random() < 0.65 ? +(Math.random() * 1.0).toFixed(1) : +(1.2 + Math.random() * 0.8).toFixed(1);
+  v1 = +(v1 * m).toFixed(2);
+  document.getElementById('g1-cur').innerText = v1;
+  document.getElementById('g1-msg').innerText = m + '배 당첨!';
+}
+function g1End() {
+  document.getElementById('g1-b1').disabled = true;
+  document.getElementById('g1-b2').disabled = true;
+  let s = 5;
+  document.getElementById('g1-msg').innerText = '최종 ' + v1 + '점! ' + s + '초 후 초기화';
+  g1Timer = setInterval(() => {
+    s--;
+    if (s <= 0) { clearInterval(g1Timer); document.getElementById('g1-set').style.display = 'block'; document.getElementById('g1-run').style.display = 'none'; }
+    else document.getElementById('g1-msg').innerText = '최종 ' + v1 + '점! ' + s + '초 후 초기화';
+  }, 1000);
+}
+
+let sc2 = 50, cd2 = 5, st2 = 0, pot2 = 0;
+function up2() {
+  document.getElementById('g2-sc').innerText = sc2;
+  document.getElementById('g2-st').innerText = st2;
+  document.getElementById('g2-mu').innerText = st2 === 0 ? '1.0' : (1 + st2 * 0.2).toFixed(1);
+  document.getElementById('g2-cd').innerText = cd2;
+}
+function g2Play(dir) {
+  let bet = parseInt(document.getElementById('g2-bet').value);
+  if (st2 === 0) {
+    if (isNaN(bet) || bet < 5 || bet > 50 || bet > sc2) return alert('배팅 점수를 확인하세요.');
+    sc2 -= bet; pot2 = bet;
+  }
+  let nxt = Math.floor(Math.random() * 10) + 1;
+  let win = (dir === 'H' && nxt > cd2) || (dir === 'L' && nxt < cd2);
+  let draw = (nxt === cd2);
+  cd2 = nxt;
+  if (draw) document.getElementById('g2-msg').innerText = '동점(' + nxt + ')! 무승부';
+  else if (win) { st2++; document.getElementById('g2-msg').innerText = '성공! 카드: ' + nxt; }
+  else { st2 = 0; pot2 = 0; document.getElementById('g2-msg').innerText = '실패! 카드: ' + nxt; }
+  up2();
+}
+function g2Stop() {
+  if (st2 === 0) return alert('연승 중일 때만 가능');
+  let got = Math.round(pot2 * (1 + st2 * 0.2));
+  sc2 += got; st2 = 0; pot2 = 0;
+  document.getElementById('g2-msg').innerText = got + '점 획득!'; up2();
+}
+function g2Reset() { sc2 = 50; cd2 = 5; st2 = 0; pot2 = 0; document.getElementById('g2-msg').innerText = '50점 초기화'; up2(); }
+
+let pos3 = 50, bag3 = [];
+const dolls3 = ['🧸', '🐰', '🐶', '🐱', '🐼'];
+function g3Move(d) { pos3 = Math.max(10, Math.min(90, pos3 + d)); document.getElementById('g3-claw').style.left = pos3 + '%'; }
+function g3Grab() {
+  const btn = document.getElementById('g3-btn'), rope = document.getElementById('g3-rope');
+  btn.disabled = true; rope.style.height = '150px';
+  setTimeout(() => {
+    let idx = Math.min(4, Math.floor((pos3 - 10) / 18));
+    if (Math.random() < 0.6) { bag3.push(dolls3[idx]); document.getElementById('g3-bag').innerText = bag3.join(' '); document.getElementById('g3-msg').innerText = dolls3[idx] + ' 성공!'; }
+    else document.getElementById('g3-msg').innerText = '놓쳤습니다!';
+    rope.style.height = '20px';
+    setTimeout(() => btn.disabled = false, 400);
+  }, 450);
+}
+
+let act4 = false, tm4 = 15, sc4 = 0, cb4 = 0, full4 = 0, dig4 = false;
+const foods4 = ['🍔', '🍕', '🍗', '🍜', '🍣', '🍩'];
+function g4Start() {
+  clearInterval(g4Timer);
+  act4 = true; tm4 = 15; sc4 = 0; cb4 = 0; full4 = 0; dig4 = false;
+  document.getElementById('g4-btn').disabled = true;
+  document.getElementById('g4-msg').innerText = '음식을 클릭하세요!'; up4();
+  g4Timer = setInterval(() => {
+    tm4 = +(tm4 - 0.1).toFixed(1);
+    full4 = Math.max(0, full4 - 2.5);
+    if (dig4 && full4 <= 20) { dig4 = false; document.getElementById('g4-msg').innerText = '소화 완료! 다시 먹으세요!'; }
+    if (tm4 <= 0) { clearInterval(g4Timer); act4 = false; document.getElementById('g4-btn').disabled = false; document.getElementById('g4-msg').innerText = '종료! 최종 점수: ' + sc4 + '점!'; }
+    up4();
+  }, 100);
+}
+function g4Eat() {
+  if (!act4 || dig4) return;
+  cb4++; sc4 += 10 + Math.floor(cb4 / 5) * 5; full4 += 12;
+  document.getElementById('g4-fd').innerText = foods4[Math.floor(Math.random() * foods4.length)];
+  if (full4 >= 100) { full4 = 100; dig4 = true; cb4 = 0; document.getElementById('g4-msg').innerText = '배부름! 소화 중...'; }
+  up4();
+}
+function up4() {
+  document.getElementById('g4-tm').innerText = tm4.toFixed(1);
+  document.getElementById('g4-sc').innerText = sc4;
+  document.getElementById('g4-cb').innerText = cb4;
+  document.getElementById('g4-bar').style.width = full4 + '%';
+}
+</script>
+</body>
+</html>
